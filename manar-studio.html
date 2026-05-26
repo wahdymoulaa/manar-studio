@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manar Studio - Gestion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#2563EB;--blue-dark:#1D4ED8;--blue-light:#EFF4FF;
+  --black:#111111;--surface:#F8F9FC;--border:#E4E7EF;--text-muted:#6B7280;
+  --green:#16A34A;--green-bg:#F0FDF4;--orange:#D97706;--orange-bg:#FFFBEB;
+  --red:#DC2626;--red-bg:#FEF2F2;--radius-lg:14px
+}
+body{font-family:'DM Sans',Arial,sans-serif;background:var(--surface);color:var(--black);height:100vh;overflow:hidden}
+.app{display:flex;height:100vh}
+.sidebar{width:220px;min-width:220px;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column}
+.sidebar-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;background:#fff}
+.logo-icon img{width:100%;height:100%;object-fit:contain;display:block}
+.logo-text{font-size:15px;font-weight:700;letter-spacing:-.3px;line-height:1.2;text-transform:uppercase}
+.logo-text span{display:block;font-size:10px;font-weight:400;color:var(--text-muted)}
+.nav{padding:10px 8px;flex:1;overflow-y:auto}
+.nav-section{font-size:10px;font-weight:500;color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase;padding:12px 8px 5px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;font-size:13px;color:var(--text-muted);cursor:pointer;border-radius:8px;margin-bottom:2px;transition:all .12s;user-select:none}
+.nav-item:hover{background:var(--surface);color:var(--black)}
+.nav-item.active{background:var(--blue-light);color:var(--blue);font-weight:500}
+.nav-item i{font-size:16px;width:18px;flex-shrink:0}
+.sidebar-footer{padding:14px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--text-muted)}
+.sidebar-footer strong{display:block;color:var(--black);font-size:12px;margin-bottom:1px}
+.content{flex:1;overflow-y:auto;background:var(--surface)}
+.page{display:none;padding:26px 30px}
+.page.active{display:block}
+.page-header{margin-bottom:22px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.page-title{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.page-sub{font-size:13px;color:var(--text-muted);margin-top:3px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;font-size:13px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--black);cursor:pointer;font-weight:500;transition:all .12s;font-family:inherit}
+.btn:hover{background:var(--surface)}
+.btn-blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-blue:hover{background:var(--blue-dark);border-color:var(--blue-dark)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-green{color:var(--green);border-color:var(--green)}
+.btn-green:hover{background:var(--green-bg)}
+.btn-red{color:var(--red);border-color:var(--red)}
+.btn-red:hover{background:var(--red-bg)}
+.metrics{display:grid;gap:14px;margin-bottom:22px}
+.metrics-3{grid-template-columns:repeat(3,1fr)}
+.metrics-4{grid-template-columns:repeat(4,1fr)}
+.metrics-5{grid-template-columns:repeat(5,1fr)}
+.metrics-6{grid-template-columns:repeat(6,1fr)}
+.metric{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px}
+.metric-accent{border-top:3px solid var(--blue)}
+.metric-label{font-size:11px;font-weight:500;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.metric-value{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.value-green{color:var(--green)}
+.value-orange{color:var(--orange)}
+.value-red{color:var(--red)}
+.metric-delta{font-size:12px;margin-top:5px}
+.up{color:var(--green)}.down{color:var(--red)}.neutral{color:var(--text-muted)}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;margin-bottom:18px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:14px;font-weight:600}
+.card-sub{font-size:12px;color:var(--text-muted);margin-top:1px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--text-muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding-bottom:10px;border-bottom:1px solid var(--border);padding-right:12px}
+td{padding:11px 12px 11px 0;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FAFBFC}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.b-green{background:var(--green-bg);color:var(--green)}.b-green::before{background:var(--green)}
+.b-orange{background:var(--orange-bg);color:var(--orange)}.b-orange::before{background:var(--orange)}
+.b-red{background:var(--red-bg);color:var(--red)}.b-red::before{background:var(--red)}
+.b-blue{background:var(--blue-light);color:var(--blue)}.b-blue::before{background:var(--blue)}
+.b-gray{background:var(--surface);color:var(--text-muted);border:1px solid var(--border)}.b-gray::before{background:var(--text-muted)}
+.avatar{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;letter-spacing:.5px}
+.client-cell{display:flex;align-items:center;gap:10px}
+.progress{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:7px}
+.progress-fill{height:100%;border-radius:3px;transition:width .4s;background:var(--blue)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center;padding:18px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:var(--radius-lg);border:1px solid var(--border);width:520px;max-width:96vw;max-height:88vh;overflow-y:auto;padding:24px 26px;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:16px;font-weight:700}
+.close-btn{background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:22px;line-height:1;padding:2px}
+.close-btn:hover{color:var(--black)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.fg{margin-bottom:14px}
+.flabel{font-size:11px;font-weight:500;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:block}
+input,select,textarea{width:100%;padding:9px 12px;font-size:13px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--black);outline:none;font-family:inherit;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+textarea{min-height:76px;resize:vertical}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-bottom:20px}
+.project-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;transition:box-shadow .15s,border-color .15s;cursor:pointer}
+.project-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.08);border-color:#d1d9f0}
+.project-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:6px}
+.project-type{font-size:10px;font-weight:600;color:var(--blue);background:var(--blue-light);padding:2px 9px;border-radius:20px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.project-name{font-size:14px;font-weight:700;margin-bottom:3px;line-height:1.3}
+.project-client{font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:4px}
+.project-footer{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.project-budget{font-size:14px;font-weight:700}
+.project-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.project-money{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:12px}
+.project-money strong{display:block;font-size:13px;margin-top:2px}
+.margin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px;font-size:12px}
+.margin-grid div{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px}
+.margin-grid strong{display:block;font-size:13px;margin-top:2px}
+.field-note{font-size:12px;color:var(--orange);background:var(--orange-bg);border:1px solid #FDE68A;border-radius:8px;padding:9px 12px;margin-bottom:14px;display:none}
+.field-note.show{display:block}
+.edit-only{display:none}
+.editing-project .edit-only{display:block}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.limit-note{position:fixed;left:250px;bottom:14px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);z-index:50;pointer-events:none}
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.toolbar input{max-width:240px}
+.toolbar select{max-width:180px}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-muted);font-size:13px}
+.empty-state i{font-size:32px;margin-bottom:10px;display:block;opacity:.3}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--black);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:999;transform:translateY(20px);opacity:0;transition:all .25s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+@media(max-width:900px){
+  body{overflow:auto;height:auto}
+  .app{height:auto;min-height:100vh}
+  .sidebar{width:72px;min-width:72px}
+  .logo-text,.nav-section,.nav-item span,.sidebar-footer{display:none}
+  .nav-item{justify-content:center}
+  .metrics-6,.metrics-5,.metrics-4,.metrics-3,.two-col,.charts-grid,.margin-grid{grid-template-columns:1fr}
+  .page{padding:20px}
+  .frow{grid-template-columns:1fr}
+  .limit-note{left:92px;bottom:10px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><img src="manar-logo.png" alt="Logo MANAR STUDIO"></div>
+      <div class="logo-text">MANAR STUDIO<span>Agence Web</span></div>
+    </div>
+    <div class="nav">
+      <div class="nav-section">Général</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><i class="ti ti-layout-dashboard"></i><span>Tableau de bord</span></div>
+      <div class="nav-section">Activité</div>
+      <div class="nav-item" onclick="showPage('projets',this)"><i class="ti ti-briefcase"></i><span>Projets</span></div>
+      <div class="nav-item" onclick="showPage('clients',this)"><i class="ti ti-users"></i><span>Clients</span></div>
+      <div class="nav-section">Finance</div>
+      <div class="nav-item" onclick="showPage('creances',this)"><i class="ti ti-cash"></i><span>Créances</span></div>
+      <div class="nav-item" onclick="showPage('factures',this)"><i class="ti ti-file-invoice"></i><span>Factures</span></div>
+      <div class="nav-item" onclick="showPage('expenses',this)"><i class="ti ti-receipt-tax"></i><span>Charges</span></div>
+    </div>
+    <div class="sidebar-footer"><strong>MANAR STUDIO</strong>Agence Web - Paris</div>
+  </div>
+
+  <div class="content">
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div><div class="page-title">Tableau de bord</div><div class="page-sub" id="dash-date"></div></div>
+      </div>
+      <div class="metrics metrics-5">
+        <div class="metric metric-accent"><div class="metric-label"><i class="ti ti-chart-bar"></i>CA généré</div><div class="metric-value value-green" id="m-generated">-</div><div class="metric-delta neutral" id="m-generated-sub"></div></div>
+        <div class="metric"><div class="metric-label"><i class="ti ti-trending-up"></i>CA encaissé</div><div class="metric-value value-green" id="m-ca">-</div><div class="metric-delta neutral" id="m-ca-sub"></div></div>
+        <div class="metric"><div class="metric-label"><i class="ti ti-clock"></i>À encaisser</div><div class="metric-value value-orange" id="m-encaisser">-</div><div class="metric-delta" id="m-encaisser-sub"></div></div>
+        <div class="metric"><div class="metric-label"><i class="ti ti-percentage"></i>Marge totale</div><div class="metric-value" id="m-margin-total">-</div><div class="metric-delta neutral" id="m-margin-rate"></div></div>
+        <div class="metric"><div class="metric-label"><i class="ti ti-receipt-tax"></i>Total charges</div><div class="metric-value value-red" id="m-expenses">-</div><div class="metric-delta neutral">Annuel + prestations</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Créances en cours</div><div class="card-sub">Acomptes et soldes à recevoir</div></div></div>
+          <table><thead><tr><th>Client</th><th>Type</th><th>Montant</th><th>Statut</th></tr></thead><tbody id="dash-creances"></tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Projets en cours</div><div class="card-sub">Avancement et livraison</div></div></div>
+          <div id="dash-projets-list"></div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Répartition du CA encaissé par prestation</div></div>
+          <div style="position:relative;height:240px"><canvas id="chartPrestations" role="img" aria-label="Répartition du CA encaissé par type de prestation"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Chiffre d'affaire</div><div class="card-sub">CA généré avec palier cible à 30 000 €</div></div></div>
+          <div style="position:relative;height:240px"><canvas id="chartObjectif" role="img" aria-label="Chiffre d'affaire généré avec objectif de 30 000 euros"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-projets">
+      <div class="page-header">
+        <div><div class="page-title">Projets</div><div class="page-sub">Suivi de l'avancement de tous vos projets</div></div>
+        <button class="btn btn-blue" onclick="openModal('modal-projet')"><i class="ti ti-plus"></i>Nouveau projet</button>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="proj-search" placeholder="Rechercher..." oninput="renderProjets()">
+        <select id="proj-filter" onchange="renderProjets()"><option value="">Tous les statuts</option><option>En cours</option><option>En attente</option><option>Livré</option><option>En pause</option></select>
+        <select id="proj-type" onchange="renderProjets()"><option value="">Tous les types</option><option>Site web</option><option>SaaS</option><option>SEO</option><option>Maintenance</option></select>
+      </div>
+      <div class="project-grid" id="projets-grid"></div>
+    </div>
+
+    <div class="page" id="page-clients">
+      <div class="page-header">
+        <div><div class="page-title">Clients</div><div class="page-sub">Portefeuille clients MANAR STUDIO</div></div>
+        <button class="btn btn-blue" onclick="openModal('modal-client')"><i class="ti ti-plus"></i>Nouveau client</button>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="client-search" placeholder="Rechercher..." oninput="renderClients()">
+        <select id="client-filter" onchange="renderClients()"><option value="">Tous</option><option>Actif</option><option>Prospect</option><option>Inactif</option></select>
+      </div>
+      <div class="card" style="padding:0 20px"><table><thead><tr><th>Entreprise</th><th>Contact</th><th>Secteur</th><th>Projets</th><th>CA encaissé</th><th>Statut</th><th></th></tr></thead><tbody id="clients-tbody"></tbody></table></div>
+    </div>
+
+    <div class="page" id="page-creances">
+      <div class="page-header">
+        <div><div class="page-title">Créances</div><div class="page-sub">Acomptes et soldes à encaisser</div></div>
+        <button class="btn btn-blue" onclick="openModal('modal-creance')"><i class="ti ti-plus"></i>Nouvelle créance</button>
+      </div>
+      <div class="metrics metrics-3">
+        <div class="metric"><div class="metric-label">Total à encaisser</div><div class="metric-value" id="cr-total">-</div></div>
+        <div class="metric"><div class="metric-label" style="color:var(--red)">En retard</div><div class="metric-value" id="cr-retard" style="color:var(--red)">-</div></div>
+        <div class="metric"><div class="metric-label" style="color:var(--orange)">À venir (30j)</div><div class="metric-value" id="cr-avenir" style="color:var(--orange)">-</div></div>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="cr-search" placeholder="Rechercher..." oninput="renderCreances()">
+        <select id="cr-filter" onchange="renderCreances()"><option value="">Tous</option><option>En retard</option><option>À venir</option><option>Payée</option></select>
+      </div>
+      <div class="card" style="padding:0 20px"><table><thead><tr><th>N° Facture</th><th>Client / Projet</th><th>Type</th><th>TTC</th><th>Échéance</th><th>Statut</th><th></th></tr></thead><tbody id="creances-tbody"></tbody></table></div>
+    </div>
+
+    <div class="page" id="page-factures">
+      <div class="page-header">
+        <div><div class="page-title">Factures</div><div class="page-sub">Historique complet de facturation</div></div>
+        <button class="btn btn-blue" onclick="openModal('modal-creance')"><i class="ti ti-plus"></i>Nouvelle facture</button>
+      </div>
+      <div class="card" style="padding:0 20px"><table><thead><tr><th>N° Facture</th><th>Client</th><th>Projet</th><th>Type</th><th>Émission</th><th>HT</th><th>TTC</th><th>Statut</th><th></th></tr></thead><tbody id="factures-tbody"></tbody></table></div>
+    </div>
+
+    <div class="page" id="page-expenses">
+      <div class="page-header">
+        <div><div class="page-title">Charges</div><div class="page-sub">Dépenses annuelles réparties automatiquement sur les projets</div></div>
+      </div>
+      <div class="metrics metrics-3">
+        <div class="metric"><div class="metric-label">Charges annuelles</div><div class="metric-value value-red" id="ex-total">-</div></div>
+        <div class="metric"><div class="metric-label">CA total</div><div class="metric-value value-green" id="ex-revenue">-</div></div>
+        <div class="metric"><div class="metric-label">Taux de charges</div><div class="metric-value" id="ex-rate">-</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Abonnements</div><div class="card-sub">Abonnements logiciels, hébergement, outils et charges fixes</div></div></div>
+        <div class="frow">
+          <div class="fg"><label class="flabel">Nom</label><input id="ex-name" placeholder="Ex : Hébergement, Notion, Adobe..."></div>
+          <div class="fg"><label class="flabel">Montant (€)</label><input id="ex-amount" type="number" placeholder="120"></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label class="flabel">Périodicité</label><select id="ex-period"><option value="MONTHLY">Abonnement mensuel</option><option value="ANNUAL">Charge annuelle</option></select></div>
+          <div class="fg"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-blue" id="ex-submit" onclick="addExpense()"><i class="ti ti-plus"></i>Ajouter la charge</button>
+          <button class="btn" id="ex-cancel" style="display:none" onclick="resetExpenseForm()">Annuler</button>
+        </div>
+      </div>
+      <div class="card" style="padding:0 20px">
+        <table><thead><tr><th>Nom</th><th>Montant</th><th>Périodicité</th><th>Annuel</th><th></th></tr></thead><tbody id="expenses-tbody"></tbody></table>
+      </div>
+      <div class="card" style="padding:0 20px">
+        <div class="card-header" style="padding:18px 0 4px"><div><div class="card-title">Charges sur prestations</div><div class="card-sub">URSSAF, Interne (Basry), sous-traitance et charges fixes réparties par projet</div></div></div>
+        <table><thead><tr><th>Projet</th><th>URSSAF</th><th>Production</th><th>Charges réparties</th><th>Total charges</th></tr></thead><tbody id="project-charges-tbody"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-client">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="modal-client-title">Nouveau client</div><button class="close-btn" onclick="closeModal('modal-client')"><i class="ti ti-x"></i></button></div>
+    <div class="frow"><div class="fg"><label class="flabel">Nom entreprise *</label><input id="nc-name" placeholder="Ex : Acme SAS"></div><div class="fg"><label class="flabel">Secteur</label><select id="nc-secteur"><option>E-commerce</option><option>Commerce local</option><option>Services</option><option>Tech / SaaS</option><option>BTP</option><option>Santé</option><option>Restauration</option><option>Autre</option></select></div></div>
+    <div class="frow"><div class="fg"><label class="flabel">Contact principal</label><input id="nc-contact" placeholder="Prénom Nom"></div><div class="fg"><label class="flabel">Email</label><input id="nc-email" type="email" placeholder="contact@acme.fr"></div></div>
+    <div class="frow"><div class="fg"><label class="flabel">Téléphone</label><input id="nc-tel" placeholder="+33 6 ..."></div><div class="fg"><label class="flabel">Statut</label><select id="nc-statut"><option>Actif</option><option>Prospect</option><option>Inactif</option></select></div></div>
+    <div class="fg"><label class="flabel">Notes</label><textarea id="nc-notes" placeholder="Informations complémentaires, contexte..."></textarea></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modal-client')">Annuler</button><button class="btn btn-blue" id="nc-submit" onclick="addClient()">Créer le client</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-projet">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="modal-projet-title">Nouveau projet</div><button class="close-btn" onclick="closeModal('modal-projet')"><i class="ti ti-x"></i></button></div>
+    <div class="frow"><div class="fg"><label class="flabel">Nom du projet *</label><input id="np-name" placeholder="Ex : Site vitrine Acme"></div><div class="fg"><label class="flabel">Client *</label><select id="np-client"><option value="">Sélectionner...</option></select></div></div>
+    <div class="frow"><div class="fg"><label class="flabel">Type de prestation</label><select id="np-type"><option>Site web</option><option>SaaS</option><option>SEO</option><option>Maintenance</option></select></div><div class="fg"><label class="flabel">Statut</label><select id="np-statut"><option>En cours</option><option>En attente</option><option>Livré</option><option>En pause</option></select></div></div>
+    <div class="frow"><div class="fg"><label class="flabel">Budget total (€ HT)</label><input id="np-budget" type="number" placeholder="3000"></div><div class="fg"><label class="flabel">TVA applicable</label><select id="np-tva"><option value="20">20%</option><option value="10">10%</option><option value="5.5">5,5%</option><option value="0">0%</option></select></div></div>
+    <div class="frow"><div class="fg"><label class="flabel">Avancement (%)</label><input id="np-progress" type="number" min="0" max="100" placeholder="0"></div><div class="fg"></div></div>
+    <div class="frow"><div class="fg"><label class="flabel">Date de début</label><input id="np-start" type="date"></div><div class="fg"><label class="flabel">Livraison prévue</label><input id="np-end" type="date"></div></div>
+    <div class="frow">
+      <div class="fg"><label class="flabel"><input id="np-urssaf" type="checkbox" style="width:auto;margin-right:6px">Avec URSSAF</label></div>
+      <div class="fg"><label class="flabel">Production</label><select id="np-production" onchange="updateProductionFields()"><option value="ASSOCIATE">Interne (Basry)</option><option value="SUBCONTRACTOR">Sous-traitant</option></select></div>
+    </div>
+    <div class="field-note" id="associate-note">Interne (Basry) : 25% du montant d'un site web sera automatiquement déduit de la marge.</div>
+    <div class="fg" id="subcontractor-field" style="display:none"><label class="flabel">Coût sous-traitance</label><input id="np-subcontractor-cost" type="number" placeholder="0"></div>
+    <div class="fg"><label class="flabel">Description</label><textarea id="np-desc" placeholder="Stack, contexte, remarques..."></textarea></div>
+    <div class="card edit-only" style="margin:4px 0 16px;padding:14px 16px">
+      <div class="card-header" style="margin-bottom:12px"><div><div class="card-title">Encaissement du projet</div><div class="card-sub" id="np-money-summary"></div></div></div>
+      <div class="frow">
+        <div class="fg"><label class="flabel">Type d'encaissement</label><select id="pe-type" onchange="suggestProjectPayment()"><option>Acompte (30%)</option><option>Acompte (50%)</option><option>Solde</option><option>Facture complète</option></select></div>
+        <div class="fg"><label class="flabel">Montant HT encaissé</label><input id="pe-ht" type="number" placeholder="0"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="flabel">Date d'encaissement</label><input id="pe-date" type="date"></div>
+        <div class="fg"><label class="flabel">N° Facture</label><input id="pe-num" placeholder="FA-2026-001"></div>
+      </div>
+      <button class="btn btn-green" onclick="recordProjectPayment()"><i class="ti ti-cash"></i>Enregistrer l'encaissement</button>
+    </div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modal-projet')">Annuler</button><button class="btn btn-blue" id="np-submit" onclick="addProjet()">Créer le projet</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-creance">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="modal-creance-title">Nouvelle facture / créance</div><button class="close-btn" onclick="closeModal('modal-creance')"><i class="ti ti-x"></i></button></div>
+    <div class="frow"><div class="fg"><label class="flabel">Client *</label><select id="ncr-client"><option value="">Sélectionner...</option></select></div><div class="fg"><label class="flabel">Projet lié</label><select id="ncr-projet"><option value="">Aucun</option></select></div></div>
+    <div class="frow"><div class="fg"><label class="flabel">N° Facture</label><input id="ncr-num" placeholder="FA-2026-001"></div><div class="fg"><label class="flabel">Type de facturation</label><select id="ncr-type"><option>Acompte (30%)</option><option>Acompte (50%)</option><option>Solde</option><option>Facture complète</option></select></div></div>
+    <div class="frow"><div class="fg"><label class="flabel">Montant HT (€) *</label><input id="ncr-ht" type="number" placeholder="0"></div><div class="fg"><label class="flabel">TVA</label><select id="ncr-tva"><option value="0">0% - franchise en base</option><option value="20">20%</option><option value="10">10%</option></select></div></div>
+    <div class="frow"><div class="fg"><label class="flabel">Date d'émission</label><input id="ncr-emission" type="date"></div><div class="fg"><label class="flabel">Date d'échéance *</label><input id="ncr-echeance" type="date"></div></div>
+    <div class="fg"><label class="flabel">Statut</label><select id="ncr-statut"><option>À venir</option><option>En retard</option><option>Payée</option></select></div>
+    <div class="fg"><label class="flabel">Objet / description</label><textarea id="ncr-desc" placeholder="Ex : Acompte 30% - Site vitrine FlexiPilates"></textarea></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modal-creance')">Annuler</button><button class="btn btn-blue" id="ncr-submit" onclick="addCreance()">Enregistrer</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="limit-note">sky is the limit</div>
+
+<script>
+const KEYS = {clients:'ms_clients',projets:'ms_projets',creances:'ms_creances',expenses:'ms_expenses',nextIds:'ms_nextids'};
+const STUDIO = {
+  brand:'MANAR STUDIO',
+  logo:'manar-logo.png',
+  denomination:'PREMJEE MAMODNAEL',
+  siret:'105006167 00016',
+  address:'19, RUE MARC BOYER RESIDENCE LA TULIPE APPT 16 97490 SAINT-DENIS',
+  email:'contact@manar-studio.com',
+  tvaNote:'TVA non applicable, art 293 B du CGI.',
+  lateNote:"En cas de retard de paiement, une indemnité forfaitaire de 40 € pourra être appliquée conformément à l'article D441-5 du Code de commerce."
+};
+function load(key, def) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch(e) { return def; }
+}
+function save(key, data) {
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch(e) {}
+}
+
+let clients = load(KEYS.clients, [
+  {id:1,name:'FlexiPilates',secteur:'E-commerce',contact:'Sarah Amrani',email:'s.amrani@flexipilates.fr',tel:'06 12 34 56 78',statut:'Actif',notes:'1er client - produits pilates et mobilier lifestyle'}
+]);
+let projets = load(KEYS.projets, [
+  {id:1,name:'Site web FlexiPilates',client:'FlexiPilates',type:'Site web',statut:'En cours',budget:3500,progress:65,start:'2026-04-10',end:'2026-06-01',desc:'Site web pour produits pilates et mobilier'}
+]);
+let creances = load(KEYS.creances, [
+  {id:1,num:'FA-2026-001',client:'FlexiPilates',projet:'Site web FlexiPilates',type:'Acompte (30%)',ht:1050,tva:20,ttc:1260,emission:'2026-04-10',echeance:'2026-04-20',statut:'Payée',desc:'Acompte 30% - Site web FlexiPilates'},
+  {id:2,num:'FA-2026-002',client:'FlexiPilates',projet:'Site web FlexiPilates',type:'Solde',ht:2450,tva:20,ttc:2940,emission:'2026-05-01',echeance:'2026-06-05',statut:'À venir',desc:'Solde 70% - Livraison site web'}
+]);
+let expenses = load(KEYS.expenses, [
+  {id:1,name:'Hébergement',amount:20,period:'MONTHLY'},
+  {id:2,name:'Outils logiciels',amount:600,period:'ANNUAL'}
+]);
+let ids = load(KEYS.nextIds, {client:2,projet:2,creance:3,num:3,expense:3});
+let chartPrestations;
+let chartObjectif;
+let editingProjectId = null;
+let editingClientId = null;
+let editingCreanceId = null;
+let editingExpenseId = null;
+
+function persist() {
+  save(KEYS.clients, clients);
+  save(KEYS.projets, projets);
+  save(KEYS.creances, creances);
+  save(KEYS.expenses, expenses);
+  save(KEYS.nextIds, ids);
+}
+const pad = n => String(n).padStart(2,'0');
+const todayStr = () => { const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`; };
+const addDays = n => { const t = new Date(); t.setDate(t.getDate()+n); return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`; };
+const fmt = n => Number(n || 0).toLocaleString('fr-FR', {minimumFractionDigits:0}) + ' €';
+const fmtDate = d => { if(!d) return '-'; const [y,m,dd] = d.split('-'); return `${dd}/${m}/${y}`; };
+const lower = v => String(v || '').toLowerCase();
+function prestationType(type) {
+  if (type === 'Site vitrine') return 'Site web';
+  if (type === 'App web') return 'SaaS';
+  if (type === 'Apps web') return 'SaaS';
+  if (type === 'SaaS') return 'SaaS';
+  return type || 'Autre';
+}
+const PALETTES = [['#EFF4FF','#2563EB'],['#F0FDF4','#16A34A'],['#FFFBEB','#D97706'],['#FEF2F2','#DC2626'],['#F5F3FF','#7C3AED'],['#FFF1F2','#E11D48'],['#F0FDFA','#0D9488']];
+
+function avatar(name, i) {
+  const [bg,cl] = PALETTES[i % PALETTES.length];
+  const ini = String(name || '?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  return `<div class="avatar" style="background:${bg};color:${cl}">${ini}</div>`;
+}
+function badge(s) {
+  const map = {'Actif':'b-green','Prospect':'b-blue','Inactif':'b-gray','En cours':'b-blue','En attente':'b-orange','Livré':'b-green','En pause':'b-gray','Payée':'b-green','À venir':'b-orange','À encaisser':'b-orange','En retard':'b-red'};
+  return `<span class="badge ${map[s]||'b-gray'}">${s}</span>`;
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+}
+function getClientRevenue(name) {
+  return creances.filter(c => c.client === name && c.statut === 'Payée').reduce((sum,c)=>sum + Number(c.ttc || 0),0);
+}
+function projectTotalTtc(project) {
+  return Math.round(Number(project?.budget || 0) * (1 + Number(project?.tva ?? 20) / 100));
+}
+function projectPaidTtc(project) {
+  if (!project) return 0;
+  return creances
+    .filter(c => c.projet === project.name && c.statut === 'Payée')
+    .reduce((sum,c)=>sum + Number(c.ttc || 0),0);
+}
+function projectOutstandingTtc(project) {
+  return Math.max(projectTotalTtc(project) - projectPaidTtc(project), 0);
+}
+function projectVatRate(project) {
+  return Number(project?.tva ?? 20);
+}
+function generatedRevenueTtc() {
+  return projets.reduce((sum,p)=>sum + projectTotalTtc(p),0);
+}
+function normalizedProductionType(project) {
+  const productionType = typeof project === 'string' ? project : project?.productionType;
+  return productionType === 'SUBCONTRACTOR' ? 'SUBCONTRACTOR' : 'ASSOCIATE';
+}
+function annualizedExpense(expense) {
+  const amount = Number(expense?.amount || 0);
+  return expense?.period === 'MONTHLY' ? amount * 12 : amount;
+}
+function expensePeriodLabel(period) {
+  return period === 'MONTHLY' ? 'Mensuel' : 'Annuel';
+}
+const MarginService = {
+  annualExpenses() {
+    return expenses.reduce((sum,expense)=>sum + annualizedExpense(expense),0);
+  },
+  annualRevenue() {
+    return generatedRevenueTtc();
+  },
+  expenseRate() {
+    const revenue = this.annualRevenue();
+    return revenue ? this.annualExpenses() / revenue : 0;
+  },
+  productionCost(project) {
+    const totalAmount = projectTotalTtc(project);
+    const productionType = normalizedProductionType(project);
+    if (productionType === 'ASSOCIATE' && prestationType(project.type) === 'Site web') return totalAmount * 0.25;
+    if (productionType === 'SUBCONTRACTOR') return Number(project.subcontractorCost || 0);
+    return 0;
+  },
+  project(project) {
+    const totalAmount = projectTotalTtc(project);
+    const urssafCost = project.hasUrssaf ? totalAmount * 0.26 : 0;
+    const productionCost = this.productionCost(project);
+    const allocatedExpenses = totalAmount * this.expenseRate();
+    const margin = totalAmount - urssafCost - productionCost - allocatedExpenses;
+    const marginRate = totalAmount ? (margin / totalAmount) * 100 : 0;
+    return {totalAmount,urssafCost,productionCost,allocatedExpenses,margin,marginRate};
+  },
+  totals() {
+    const rows = projets.map(project => this.project(project));
+    const totalRevenue = rows.reduce((sum,row)=>sum + row.totalAmount,0);
+    const totalMargin = rows.reduce((sum,row)=>sum + row.margin,0);
+    const totalUrssaf = rows.reduce((sum,row)=>sum + row.urssafCost,0);
+    const totalProductionCost = rows.reduce((sum,row)=>sum + row.productionCost,0);
+    const totalAllocatedExpenses = rows.reduce((sum,row)=>sum + row.allocatedExpenses,0);
+    const totalSubcontractor = projets
+      .filter(project => normalizedProductionType(project) === 'SUBCONTRACTOR')
+      .reduce((sum,project)=>sum + Number(project.subcontractorCost || 0),0);
+    const averageMarginRate = totalRevenue ? (totalMargin / totalRevenue) * 100 : 0;
+    const totalExpenses = this.annualExpenses();
+    const totalBusinessCharges = totalExpenses + totalUrssaf + totalProductionCost;
+    return {totalRevenue,totalMargin,averageMarginRate,totalUrssaf,totalProductionCost,totalAllocatedExpenses,totalSubcontractor,totalExpenses,totalBusinessCharges,expenseRate:this.expenseRate()};
+  }
+};
+function projectReceivables() {
+  return projets
+    .map(p => ({
+      client:p.client,
+      projet:p.name,
+      type:prestationType(p.type),
+      amount:projectOutstandingTtc(p),
+      echeance:p.end || todayStr(),
+      statut:(p.end && p.end < todayStr()) ? 'En retard' : 'À venir',
+      source:'project'
+    }))
+    .filter(item => item.amount > 0);
+}
+function orphanOpenCreances() {
+  return creances
+    .filter(c => c.statut !== 'Payée' && !projets.some(p => p.name === c.projet))
+    .map(c => ({...c, amount:Number(c.ttc || 0), source:'creance'}));
+}
+function projectPaymentSummary(project) {
+  const total = projectTotalTtc(project);
+  const paid = projectPaidTtc(project);
+  const outstanding = projectOutstandingTtc(project);
+  return {total, paid, outstanding, percent: total ? Math.min(100, Math.round((paid / total) * 100)) : 0};
+}
+function orphanOpenCreancesTotal() {
+  return orphanOpenCreances().reduce((sum,c)=>sum + Number(c.amount || 0),0);
+}
+function normalizeCreanceStatuses() {
+  const today = todayStr();
+  creances = creances.map(c => {
+    if (c.statut !== 'Payée' && c.echeance && c.echeance < today) return {...c, statut:'En retard'};
+    return c;
+  });
+  persist();
+}
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if(el) el.classList.add('active');
+  const renders = {dashboard:renderDashboard, projets:renderProjets, clients:renderClients, creances:renderCreances, factures:renderFactures, expenses:renderExpenses};
+  if(renders[id]) renders[id]();
+}
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if (id === 'modal-client') {
+    editingClientId = null;
+    document.getElementById('modal-client-title').textContent = 'Nouveau client';
+    document.getElementById('nc-submit').textContent = 'Créer le client';
+    ['nc-name','nc-contact','nc-email','nc-tel','nc-notes'].forEach(fieldId => document.getElementById(fieldId).value = '');
+    document.getElementById('nc-secteur').value = 'E-commerce';
+    document.getElementById('nc-statut').value = 'Actif';
+  }
+  if(id === 'modal-projet' || id === 'modal-creance') {
+    const sel = id === 'modal-projet' ? 'np-client' : 'ncr-client';
+    document.getElementById(sel).innerHTML = '<option value="">Sélectionner...</option>' + clients.map(c=>`<option>${escapeHtml(c.name)}</option>`).join('');
+    if(id === 'modal-creance') {
+      editingCreanceId = null;
+      document.getElementById('modal-creance-title').textContent = 'Nouvelle facture / créance';
+      document.getElementById('ncr-submit').textContent = 'Enregistrer';
+      document.getElementById('ncr-projet').innerHTML = '<option value="">Aucun</option>' + projets.map(p=>`<option>${escapeHtml(p.name)}</option>`).join('');
+      document.getElementById('ncr-emission').value = todayStr();
+      document.getElementById('ncr-echeance').value = addDays(30);
+      document.getElementById('ncr-num').value = `FA-2026-${String(ids.num).padStart(3,'0')}`;
+      document.getElementById('ncr-client').value = '';
+      document.getElementById('ncr-projet').value = '';
+      document.getElementById('ncr-type').value = 'Acompte (30%)';
+      document.getElementById('ncr-ht').value = '';
+      document.getElementById('ncr-tva').value = '0';
+      document.getElementById('ncr-statut').value = 'À venir';
+      document.getElementById('ncr-desc').value = '';
+    }
+    if(id === 'modal-projet') {
+      editingProjectId = null;
+      document.getElementById('modal-projet').classList.remove('editing-project');
+      document.getElementById('modal-projet-title').textContent = 'Nouveau projet';
+      document.getElementById('np-submit').textContent = 'Créer le projet';
+      ['np-name','np-budget','np-progress','np-desc'].forEach(fieldId => document.getElementById(fieldId).value = '');
+      document.getElementById('np-client').value = '';
+      document.getElementById('np-type').value = 'Site web';
+      document.getElementById('np-statut').value = 'En cours';
+      document.getElementById('np-tva').value = '20';
+      document.getElementById('np-urssaf').checked = false;
+      document.getElementById('np-production').value = 'ASSOCIATE';
+      document.getElementById('np-subcontractor-cost').value = '';
+      updateProductionFields();
+      document.getElementById('np-start').value = todayStr();
+      document.getElementById('np-end').value = addDays(60);
+      document.getElementById('np-progress').value = '0';
+    }
+  }
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'modal-projet') {
+    editingProjectId = null;
+    document.getElementById('modal-projet').classList.remove('editing-project');
+  }
+  if (id === 'modal-client') {
+    editingClientId = null;
+  }
+  if (id === 'modal-creance') {
+    editingCreanceId = null;
+  }
+}
+function updateProductionFields() {
+  const productionType = document.getElementById('np-production')?.value || 'ASSOCIATE';
+  const subcontractorField = document.getElementById('subcontractor-field');
+  const associateNote = document.getElementById('associate-note');
+  if (subcontractorField) subcontractorField.style.display = productionType === 'SUBCONTRACTOR' ? 'block' : 'none';
+  if (associateNote) associateNote.classList.toggle('show', productionType === 'ASSOCIATE');
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(overlay.id); });
+});
+
+function addClient() {
+  const name = document.getElementById('nc-name').value.trim();
+  if(!name) return toast('Nom entreprise obligatoire');
+  const previous = clients.find(c => c.id === editingClientId);
+  const updated = {
+    id:previous ? previous.id : ids.client++, name,
+    secteur:document.getElementById('nc-secteur').value,
+    contact:document.getElementById('nc-contact').value.trim(),
+    email:document.getElementById('nc-email').value.trim(),
+    tel:document.getElementById('nc-tel').value.trim(),
+    statut:document.getElementById('nc-statut').value,
+    notes:document.getElementById('nc-notes').value.trim()
+  };
+  if (previous) {
+    projets = projets.map(p => p.client === previous.name ? {...p, client:name} : p);
+    creances = creances.map(c => c.client === previous.name ? {...c, client:name} : c);
+    clients = clients.map(c => c.id === previous.id ? updated : c);
+  } else {
+    clients.push(updated);
+  }
+  persist();
+  ['nc-name','nc-contact','nc-email','nc-tel','nc-notes'].forEach(id=>document.getElementById(id).value='');
+  closeModal('modal-client');
+  renderAll();
+  toast(previous ? 'Client modifié' : 'Client créé');
+}
+function openClientEditor(id) {
+  const client = clients.find(c => c.id === id);
+  if (!client) return;
+  editingClientId = id;
+  document.getElementById('modal-client').classList.add('open');
+  document.getElementById('modal-client-title').textContent = 'Modifier le client';
+  document.getElementById('nc-submit').textContent = 'Enregistrer';
+  document.getElementById('nc-name').value = client.name || '';
+  document.getElementById('nc-secteur').value = client.secteur || 'Autre';
+  document.getElementById('nc-contact').value = client.contact || '';
+  document.getElementById('nc-email').value = client.email || '';
+  document.getElementById('nc-tel').value = client.tel || '';
+  document.getElementById('nc-statut').value = client.statut || 'Actif';
+  document.getElementById('nc-notes').value = client.notes || '';
+}
+function addProjet() {
+  const name = document.getElementById('np-name').value.trim();
+  const client = document.getElementById('np-client').value;
+  if(!name || !client) return toast('Projet et client obligatoires');
+  const previous = projets.find(p => p.id === editingProjectId);
+  const updated = {
+    id: previous ? previous.id : ids.projet++, name, client,
+    type:document.getElementById('np-type').value,
+    statut:document.getElementById('np-statut').value,
+    budget:Number(document.getElementById('np-budget').value || 0),
+    tva:Number(document.getElementById('np-tva').value || 0),
+    hasUrssaf:document.getElementById('np-urssaf').checked,
+    productionType:document.getElementById('np-production').value,
+    subcontractorCost:document.getElementById('np-production').value === 'SUBCONTRACTOR' ? Number(document.getElementById('np-subcontractor-cost').value || 0) : null,
+    progress:Math.max(0, Math.min(100, Number(document.getElementById('np-progress').value || 0))),
+    start:document.getElementById('np-start').value,
+    end:document.getElementById('np-end').value,
+    desc:document.getElementById('np-desc').value.trim()
+  };
+  if (previous) {
+    creances = creances.map(c => c.projet === previous.name ? {...c, client, projet:name} : c);
+    projets = projets.map(p => p.id === previous.id ? updated : p);
+  } else {
+    projets.push(updated);
+  }
+  persist();
+  ['np-name','np-budget','np-progress','np-desc'].forEach(id=>document.getElementById(id).value='');
+  closeModal('modal-projet');
+  renderAll();
+  toast(previous ? 'Projet modifié' : 'Projet créé');
+}
+function openProjectEditor(id) {
+  const project = projets.find(p => p.id === id);
+  if (!project) return;
+  editingProjectId = id;
+  document.getElementById('modal-projet').classList.add('open','editing-project');
+  document.getElementById('modal-projet-title').textContent = 'Modifier le projet';
+  document.getElementById('np-submit').textContent = 'Enregistrer';
+  document.getElementById('np-client').innerHTML = '<option value="">Sélectionner...</option>' + clients.map(c=>`<option>${escapeHtml(c.name)}</option>`).join('');
+  document.getElementById('np-client').value = project.client;
+  document.getElementById('np-name').value = project.name;
+  document.getElementById('np-type').value = prestationType(project.type);
+  document.getElementById('np-statut').value = project.statut;
+  document.getElementById('np-budget').value = project.budget || '';
+  document.getElementById('np-tva').value = String(projectVatRate(project));
+  document.getElementById('np-urssaf').checked = !!project.hasUrssaf;
+  document.getElementById('np-production').value = normalizedProductionType(project);
+  document.getElementById('np-subcontractor-cost').value = project.subcontractorCost || '';
+  updateProductionFields();
+  document.getElementById('np-progress').value = project.progress || 0;
+  document.getElementById('np-start').value = project.start || '';
+  document.getElementById('np-end').value = project.end || '';
+  document.getElementById('np-desc').value = project.desc || '';
+  document.getElementById('pe-date').value = todayStr();
+  document.getElementById('pe-num').value = `FA-2026-${String(ids.num).padStart(3,'0')}`;
+  document.getElementById('pe-type').value = 'Acompte (30%)';
+  updateProjectPaymentBox(project);
+  suggestProjectPayment();
+}
+function updateProjectPaymentBox(project) {
+  const summary = projectPaymentSummary(project);
+  document.getElementById('np-money-summary').textContent = `Budget TTC ${fmt(summary.total)} - encaissé ${fmt(summary.paid)} - reste ${fmt(summary.outstanding)}`;
+}
+function suggestProjectPayment() {
+  const project = projets.find(p => p.id === editingProjectId);
+  if (!project) return;
+  const paymentType = document.getElementById('pe-type').value;
+  const outstandingHt = projectOutstandingTtc(project) / (1 + projectVatRate(project) / 100);
+  let amount = 0;
+  if (paymentType === 'Acompte (30%)') amount = Number(project.budget || 0) * 0.3;
+  if (paymentType === 'Acompte (50%)') amount = Number(project.budget || 0) * 0.5;
+  if (paymentType === 'Solde' || paymentType === 'Facture complète') amount = outstandingHt;
+  document.getElementById('pe-ht').value = Math.max(0, Math.round(amount));
+}
+function recordProjectPayment() {
+  const project = projets.find(p => p.id === editingProjectId);
+  if (!project) return toast('Projet introuvable');
+  const ht = Number(document.getElementById('pe-ht').value || 0);
+  if (!ht) return toast('Montant à encaisser obligatoire');
+  const paymentType = document.getElementById('pe-type').value;
+  const date = document.getElementById('pe-date').value || todayStr();
+  const tva = projectVatRate(project);
+  const ttc = Math.round(ht * (1 + tva / 100));
+  const outstanding = projectOutstandingTtc(project);
+  if (ttc > outstanding + 1) return toast('Montant supérieur au reste à encaisser');
+  creances.push({
+    id:ids.creance++,
+    num:document.getElementById('pe-num').value.trim() || `FA-2026-${String(ids.num).padStart(3,'0')}`,
+    client:project.client,
+    projet:project.name,
+    type:paymentType,
+    ht,
+    tva,
+    ttc,
+    emission:date,
+    echeance:date,
+    statut:'Payée',
+    desc:`${paymentType} - ${project.name}`
+  });
+  ids.num++;
+  const remainingAfter = Math.max(outstanding - ttc, 0);
+  if (remainingAfter <= 1) {
+    projets = projets.map(p => p.id === project.id ? {...p, progress:100, statut:p.statut === 'En pause' ? p.statut : 'Livré'} : p);
+  }
+  persist();
+  const refreshed = projets.find(p => p.id === editingProjectId);
+  updateProjectPaymentBox(refreshed);
+  suggestProjectPayment();
+  renderAll();
+  toast('Encaissement enregistré');
+}
+function addCreance() {
+  const client = document.getElementById('ncr-client').value;
+  const ht = Number(document.getElementById('ncr-ht').value || 0);
+  const echeance = document.getElementById('ncr-echeance').value;
+  if(!client || !ht || !echeance) return toast('Client, montant et échéance obligatoires');
+  const tva = Number(document.getElementById('ncr-tva').value || 0);
+  const emission = document.getElementById('ncr-emission').value || todayStr();
+  const selectedStatut = document.getElementById('ncr-statut').value;
+  const statut = selectedStatut === 'Payée' ? 'Payée' : (echeance < todayStr() ? 'En retard' : selectedStatut);
+  const previous = creances.find(c => c.id === editingCreanceId);
+  const updated = {
+    id:previous ? previous.id : ids.creance++,
+    num:document.getElementById('ncr-num').value.trim() || `FA-2026-${String(ids.num).padStart(3,'0')}`,
+    client,
+    projet:document.getElementById('ncr-projet').value,
+    type:document.getElementById('ncr-type').value,
+    ht,tva,ttc:Math.round(ht * (1 + tva / 100)),
+    emission,echeance,statut,
+    desc:document.getElementById('ncr-desc').value.trim()
+  };
+  if (previous) {
+    creances = creances.map(c => c.id === previous.id ? updated : c);
+  } else {
+    creances.push(updated);
+    ids.num++;
+  }
+  persist();
+  ['ncr-ht','ncr-desc'].forEach(id=>document.getElementById(id).value='');
+  closeModal('modal-creance');
+  renderAll();
+  toast(previous ? 'Ligne modifiée' : 'Facture enregistrée');
+}
+function openCreanceEditor(id) {
+  const creance = creances.find(c => c.id === id);
+  if (!creance) return;
+  editingCreanceId = id;
+  document.getElementById('modal-creance').classList.add('open');
+  document.getElementById('modal-creance-title').textContent = 'Modifier la ligne';
+  document.getElementById('ncr-submit').textContent = 'Enregistrer';
+  document.getElementById('ncr-client').innerHTML = '<option value="">Sélectionner...</option>' + clients.map(c=>`<option>${escapeHtml(c.name)}</option>`).join('');
+  document.getElementById('ncr-projet').innerHTML = '<option value="">Aucun</option>' + projets.map(p=>`<option>${escapeHtml(p.name)}</option>`).join('');
+  document.getElementById('ncr-client').value = creance.client || '';
+  document.getElementById('ncr-projet').value = creance.projet || '';
+  document.getElementById('ncr-num').value = creance.num || '';
+  document.getElementById('ncr-type').value = creance.type || 'Facture complète';
+  document.getElementById('ncr-ht').value = creance.ht || '';
+  document.getElementById('ncr-tva').value = String(creance.tva ?? 20);
+  document.getElementById('ncr-emission').value = creance.emission || todayStr();
+  document.getElementById('ncr-echeance').value = creance.echeance || todayStr();
+  document.getElementById('ncr-statut').value = creance.statut || 'À venir';
+  document.getElementById('ncr-desc').value = creance.desc || '';
+}
+function invoiceHtml(creance) {
+  const client = clients.find(c => c.name === creance.client) || {};
+  const project = projets.find(p => p.name === creance.projet) || {};
+  const logoUrl = new URL(STUDIO.logo, window.location.href).href;
+  const label = creance.desc || `${creance.type}${creance.projet ? ' - ' + creance.projet : ''}`;
+  const ht = Number(creance.ht || 0);
+  const total = ht;
+  const statusText = creance.statut === 'Payée' ? 'Payée' : 'À régler';
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(creance.num || 'Facture')} - ${STUDIO.brand}</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--blue:#146EF5;--blue-dark:#0B57D0;--ink:#111111;--muted:#5F6673;--line:#E4E7EF;--soft:#F4F8FF}
+  body{font-family:Arial,sans-serif;color:var(--ink);margin:0;background:#EEF3FB}
+  .sheet{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:0;box-shadow:0 24px 70px rgba(15,23,42,.16);position:relative;overflow:hidden}
+  .hero{background:linear-gradient(135deg,var(--soft),#fff 58%);padding:20mm 20mm 16mm;border-bottom:1px solid var(--line);position:relative}
+  .hero:before{content:'';position:absolute;right:-34mm;top:-46mm;width:112mm;height:112mm;border-radius:50%;background:rgba(20,110,245,.08)}
+  .top{display:flex;justify-content:space-between;gap:28px;position:relative;z-index:1}
+  .brand-row{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+  .brand-logo{width:140px;height:82px;object-fit:contain;display:block}
+  h1{font-size:26px;letter-spacing:.03em;margin:0;text-transform:uppercase}
+  h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em;color:var(--blue)}
+  .muted{color:var(--muted);font-size:12px;line-height:1.6}
+  .invoice-meta{text-align:right;min-width:190px}
+  .invoice-meta strong{display:inline-block;font-size:28px;margin-bottom:12px;color:var(--blue-dark);letter-spacing:.02em}
+  .pill{display:inline-block;background:#fff;border:1px solid rgba(20,110,245,.24);color:var(--blue-dark);padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;margin-bottom:10px}
+  .body{padding:16mm 20mm 18mm}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:0}
+  .box{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
+  table{width:100%;border-collapse:separate;border-spacing:0;margin-top:26px;font-size:13px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th{text-align:left;background:var(--blue);color:#fff;padding:12px 10px;text-transform:uppercase;font-size:11px;letter-spacing:.05em}
+  td{padding:16px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  .right{text-align:right}
+  .totals{margin-left:auto;width:330px;margin-top:20px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .totals div{display:flex;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--line);background:#fff}
+  .totals .grand{font-size:18px;font-weight:bold;background:var(--blue);color:#fff;border-bottom:none}
+  .notes{margin-top:32px;font-size:12px;line-height:1.6;color:#333;background:var(--soft);border-left:4px solid var(--blue);padding:14px 16px;border-radius:10px}
+  .footer{position:absolute;left:20mm;right:20mm;bottom:12mm;display:flex;justify-content:space-between;color:var(--muted);font-size:10px;border-top:1px solid var(--line);padding-top:10px}
+  .actions{position:fixed;right:20px;top:20px;display:flex;gap:8px}
+  button{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+  @media print{body{background:#fff}.sheet{box-shadow:none;margin:0;width:auto;min-height:auto}.actions{display:none}}
+</style>
+</head>
+<body>
+<div class="actions"><button onclick="window.print()">Imprimer / PDF</button></div>
+<main class="sheet">
+  <section class="hero">
+    <div class="top">
+      <div>
+        <div class="brand-row"><img class="brand-logo" src="${logoUrl}" alt="${STUDIO.brand}"><h1>${STUDIO.brand}</h1></div>
+        <div class="muted">
+          ${STUDIO.denomination}<br>
+          SIRET : ${STUDIO.siret}<br>
+          ${STUDIO.address}<br>
+          ${STUDIO.email}
+        </div>
+      </div>
+      <div class="invoice-meta">
+        <strong>Facture</strong><br>
+        <span class="pill">${escapeHtml(statusText)}</span>
+        <div class="muted">
+          N° ${escapeHtml(creance.num || '')}<br>
+          Émission : ${fmtDate(creance.emission)}<br>
+          Échéance : ${fmtDate(creance.echeance)}
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="body">
+  <section class="grid">
+    <div class="box">
+      <h2>Client</h2>
+      <div class="muted">
+        <strong>${escapeHtml(creance.client || '')}</strong><br>
+        ${escapeHtml(client.contact || '')}<br>
+        ${escapeHtml(client.email || '')}<br>
+        ${escapeHtml(client.tel || '')}
+      </div>
+    </div>
+    <div class="box">
+      <h2>Projet</h2>
+      <div class="muted">
+        <strong>${escapeHtml(creance.projet || '-')}</strong><br>
+        ${escapeHtml(project.type ? prestationType(project.type) : creance.type || '')}
+      </div>
+    </div>
+  </section>
+  <table>
+    <thead><tr><th>Désignation</th><th class="right">Montant HT</th><th class="right">TVA</th><th class="right">Total</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>${escapeHtml(label)}</td>
+        <td class="right">${fmt(ht)}</td>
+        <td class="right">0%</td>
+        <td class="right">${fmt(total)}</td>
+      </tr>
+    </tbody>
+  </table>
+  <section class="totals">
+    <div><span>Total HT</span><strong>${fmt(ht)}</strong></div>
+    <div><span>TVA</span><strong>0 €</strong></div>
+    <div class="grand"><span>Total à payer</span><strong>${fmt(total)}</strong></div>
+  </section>
+  <section class="notes">
+    <p><strong>${STUDIO.tvaNote}</strong></p>
+    <p>${STUDIO.lateNote}</p>
+  </section>
+  </section>
+  <section class="footer"><span>${STUDIO.brand}</span><span>${STUDIO.email}</span></section>
+</main>
+</body>
+</html>`;
+}
+function generateInvoice(id) {
+  const creance = creances.find(c => c.id === id);
+  if (!creance) return toast('Facture introuvable');
+  const win = window.open('', '_blank');
+  if (!win) return toast('Autorisez les pop-ups pour générer la facture');
+  win.document.open();
+  win.document.write(invoiceHtml(creance));
+  win.document.close();
+  win.focus();
+}
+function deleteProject(id) {
+  const project = projets.find(p => p.id === id);
+  if (!project) return;
+  const linkedCreances = creances.filter(c => c.projet === project.name).length;
+  const details = linkedCreances ? `\n\nCela supprimera aussi ${linkedCreances} facture(s) / créance(s) liées.` : '';
+  if (!confirm(`Supprimer le projet "${project.name}" ?${details}`)) return;
+  projets = projets.filter(p => p.id !== id);
+  creances = creances.filter(c => c.projet !== project.name);
+  persist();
+  renderAll();
+  toast('Projet supprimé');
+}
+function deleteCreance(id) {
+  const creance = creances.find(c => c.id === id);
+  if (!creance) return;
+  if (!confirm(`Supprimer la facture / créance "${creance.num || creance.client}" ?`)) return;
+  creances = creances.filter(c => c.id !== id);
+  persist();
+  renderAll();
+  toast('Facture / créance supprimée');
+}
+function addExpense() {
+  const name = document.getElementById('ex-name').value.trim();
+  const amount = Number(document.getElementById('ex-amount').value || 0);
+  const period = document.getElementById('ex-period').value || 'ANNUAL';
+  if (!name || !amount) return toast('Nom et montant obligatoires');
+  const wasEditing = !!editingExpenseId;
+  if (editingExpenseId) {
+    expenses = expenses.map(expense => expense.id === editingExpenseId ? {...expense,name,amount,period} : expense);
+  } else {
+    expenses.push({id:ids.expense++,name,amount,period});
+  }
+  persist();
+  resetExpenseForm();
+  renderAll();
+  toast(wasEditing ? 'Charge modifiée' : 'Charge ajoutée');
+}
+function openExpenseEditor(id) {
+  const expense = expenses.find(item => item.id === id);
+  if (!expense) return;
+  editingExpenseId = id;
+  document.getElementById('ex-name').value = expense.name || '';
+  document.getElementById('ex-amount').value = expense.amount || '';
+  document.getElementById('ex-period').value = expense.period || 'ANNUAL';
+  document.getElementById('ex-submit').innerHTML = '<i class="ti ti-device-floppy"></i>Enregistrer';
+  document.getElementById('ex-cancel').style.display = 'inline-flex';
+}
+function resetExpenseForm() {
+  editingExpenseId = null;
+  document.getElementById('ex-name').value = '';
+  document.getElementById('ex-amount').value = '';
+  document.getElementById('ex-period').value = 'MONTHLY';
+  document.getElementById('ex-submit').innerHTML = '<i class="ti ti-plus"></i>Ajouter la charge';
+  document.getElementById('ex-cancel').style.display = 'none';
+}
+function deleteExpense(id) {
+  const expense = expenses.find(item => item.id === id);
+  if (!expense) return;
+  if (!confirm(`Supprimer la charge "${expense.name}" ?`)) return;
+  expenses = expenses.filter(item => item.id !== id);
+  if (editingExpenseId === id) resetExpenseForm();
+  persist();
+  renderAll();
+  toast('Charge supprimée');
+}
+function markPaid(id) {
+  creances = creances.map(c => c.id === id ? {...c, statut:'Payée'} : c);
+  persist();
+  renderAll();
+  toast('Créance marquée payée');
+}
+function deleteClient(id) {
+  const client = clients.find(c => c.id === id);
+  if (!client) return;
+  const linkedProjects = projets.filter(p => p.client === client.name).length;
+  const linkedCreances = creances.filter(c => c.client === client.name).length;
+  const details = linkedProjects || linkedCreances
+    ? `\n\nCela supprimera aussi ${linkedProjects} projet(s) et ${linkedCreances} facture(s) liés.`
+    : '';
+  if (!confirm(`Supprimer le client "${client.name}" ?${details}`)) return;
+  clients = clients.filter(c => c.id !== id);
+  projets = projets.filter(p => p.client !== client.name);
+  creances = creances.filter(c => c.client !== client.name);
+  persist();
+  renderAll();
+  toast('Client supprimé');
+}
+
+function renderDashboard() {
+  normalizeCreanceStatuses();
+  const paid = creances.filter(c=>c.statut === 'Payée').reduce((s,c)=>s + Number(c.ttc || 0),0);
+  const due = projets.reduce((s,p)=>s + projectOutstandingTtc(p),0) + orphanOpenCreancesTotal();
+  const generated = generatedRevenueTtc();
+  const marginTotals = MarginService.totals();
+  document.getElementById('dash-date').textContent = new Date().toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('m-generated').textContent = fmt(generated);
+  document.getElementById('m-generated-sub').textContent = `${fmt(paid)} encaissé · ${fmt(due)} à encaisser`;
+  document.getElementById('m-ca').textContent = fmt(paid);
+  document.getElementById('m-ca-sub').textContent = `${creances.filter(c=>c.statut === 'Payée').length} facture(s) encaissée(s)`;
+  document.getElementById('m-encaisser').textContent = fmt(due);
+  document.getElementById('m-encaisser-sub').className = creances.some(c=>c.statut === 'En retard') ? 'metric-delta down' : 'metric-delta neutral';
+  document.getElementById('m-encaisser-sub').textContent = `${creances.filter(c=>c.statut === 'En retard').length} en retard`;
+  document.getElementById('m-margin-total').textContent = fmt(marginTotals.totalMargin);
+  document.getElementById('m-margin-total').className = `metric-value ${marginTotals.totalMargin >= 0 ? 'value-green' : 'value-red'}`;
+  document.getElementById('m-margin-rate').textContent = `${marginTotals.averageMarginRate.toFixed(1)}% de marge`;
+  document.getElementById('m-expenses').textContent = fmt(marginTotals.totalBusinessCharges);
+
+  const projectReceivablesList = projectReceivables().map(item => ({...item, statut:item.statut === 'En retard' ? 'En retard' : 'À encaisser'}));
+  const orphanReceivables = orphanOpenCreances();
+  const openCreances = [...projectReceivablesList, ...orphanReceivables].slice(0,5);
+  document.getElementById('dash-creances').innerHTML = openCreances.length ? openCreances.map(c=>`<tr><td>${escapeHtml(c.client)}</td><td>${escapeHtml(c.type)}</td><td><strong>${fmt(c.amount)}</strong></td><td>${badge(c.statut)}</td></tr>`).join('') : `<tr><td colspan="4" class="empty-state">Aucune créance ouverte</td></tr>`;
+  const active = projets.filter(p=>p.statut === 'En cours' || p.statut === 'En attente').slice(0,5);
+  document.getElementById('dash-projets-list').innerHTML = active.length ? active.map(p=>`
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><strong>${escapeHtml(p.name)}</strong><span>${p.progress}%</span></div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${escapeHtml(p.client)} - livraison ${fmtDate(p.end)}</div>
+      <div class="progress"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+    </div>`).join('') : `<div class="empty-state"><i class="ti ti-briefcase"></i>Aucun projet en cours</div>`;
+  renderChart();
+  renderObjectiveChart(generated);
+}
+function renderChart() {
+  const byType = {};
+  creances.filter(c=>c.statut === 'Payée').forEach(c => {
+    const project = projets.find(p => p.name === c.projet);
+    const type = project ? prestationType(project.type) : prestationType(c.type);
+    byType[type] = (byType[type] || 0) + Number(c.ttc || 0);
+  });
+  const labels = Object.keys(byType);
+  const values = Object.values(byType);
+  const ctx = document.getElementById('chartPrestations');
+  if (!ctx) return;
+  if (!window.Chart) {
+    renderFallbackPie(ctx, labels, values);
+    return;
+  }
+  if (chartPrestations) chartPrestations.destroy();
+  chartPrestations = new Chart(ctx, {
+    type:'doughnut',
+    data:{labels: labels.length ? labels : ['Aucune donnée'], datasets:[{label:'CA TTC',data: values.length ? values : [1],backgroundColor:['#2563EB','#16A34A','#D97706','#DC2626','#7C3AED','#0D9488'],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${fmt(ctx.parsed)}`}}}}
+  });
+}
+function renderFallbackPie(canvas, labels, values) {
+  const colors = ['#2563EB','#16A34A','#D97706','#DC2626','#7C3AED','#0D9488'];
+  const rect = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.max(320, rect.width) * ratio;
+  canvas.height = Math.max(220, rect.height) * ratio;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const width = canvas.width / ratio;
+  const height = canvas.height / ratio;
+  const total = values.reduce((s,v)=>s + Number(v || 0),0);
+  const cx = width * .35;
+  const cy = height * .45;
+  const radius = Math.min(width, height) * .28;
+  let angle = -Math.PI / 2;
+  if (!total) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = '#E4E7EF';
+    ctx.fill();
+    ctx.fillStyle = '#6B7280';
+    ctx.font = '13px DM Sans, Arial';
+    ctx.fillText('Aucune donnée encaissée', width * .55, cy);
+    return;
+  }
+  values.forEach((value, i) => {
+    const slice = (value / total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, radius, angle, angle + slice);
+    ctx.closePath();
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fill();
+    angle += slice;
+  });
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * .58, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.font = '12px DM Sans, Arial';
+  labels.forEach((label, i) => {
+    const y = 40 + i * 28;
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fillRect(width * .58, y - 10, 10, 10);
+    ctx.fillStyle = '#111111';
+    ctx.fillText(`${label} - ${fmt(values[i])}`, width * .58 + 18, y);
+  });
+}
+function renderObjectiveChart(generated) {
+  const canvas = document.getElementById('chartObjectif');
+  if (!canvas) return;
+  const max = 50000;
+  const target = 30000;
+  const value = Math.max(0, Math.min(generated, max));
+  if (window.Chart) {
+    const targetLine = {
+      id:'targetLine',
+      afterDatasetsDraw(chart) {
+        const {ctx, chartArea, scales} = chart;
+        const y = scales.y.getPixelForValue(target);
+        ctx.save();
+        ctx.strokeStyle = '#DC2626';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6,4]);
+        ctx.beginPath();
+        ctx.moveTo(chartArea.left, y);
+        ctx.lineTo(chartArea.right, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#DC2626';
+        ctx.font = '12px DM Sans, Arial';
+        ctx.fillText('Objectif 30k€', chartArea.left + 8, y - 8);
+        ctx.restore();
+      }
+    };
+    if (chartObjectif) chartObjectif.destroy();
+    chartObjectif = new Chart(canvas, {
+      type:'bar',
+      data:{labels:['CA généré'], datasets:[{label:'CA généré',data:[value],backgroundColor:'#2563EB',borderRadius:8,barPercentage:.42}]},
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>fmt(ctx.parsed.y)}}},
+        scales:{x:{grid:{display:false}},y:{beginAtZero:true,max,ticks:{stepSize:10000,callback:v=>`${v / 1000}k€`}}}
+      },
+      plugins:[targetLine]
+    });
+    return;
+  }
+  renderFallbackObjective(canvas, value, max, target);
+}
+function renderFallbackObjective(canvas, value, max, target) {
+  const rect = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.max(320, rect.width) * ratio;
+  canvas.height = Math.max(220, rect.height) * ratio;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+  const width = canvas.width / ratio;
+  const height = canvas.height / ratio;
+  ctx.clearRect(0,0,width,height);
+  const left = 62;
+  const right = width - 24;
+  const top = 18;
+  const bottom = height - 34;
+  ctx.strokeStyle = '#E4E7EF';
+  ctx.fillStyle = '#6B7280';
+  ctx.font = '11px DM Sans, Arial';
+  for (let tick = 0; tick <= max; tick += 10000) {
+    const y = bottom - (tick / max) * (bottom - top);
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+    ctx.fillText(`${tick / 1000}k€`, 18, y + 4);
+  }
+  const barWidth = 76;
+  const barX = left + (right - left - barWidth) / 2;
+  const barHeight = (value / max) * (bottom - top);
+  ctx.fillStyle = '#2563EB';
+  ctx.fillRect(barX, bottom - barHeight, barWidth, barHeight);
+  const targetY = bottom - (target / max) * (bottom - top);
+  ctx.strokeStyle = '#DC2626';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6,4]);
+  ctx.beginPath();
+  ctx.moveTo(left, targetY);
+  ctx.lineTo(right, targetY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#DC2626';
+  ctx.fillText('Objectif 30k€', left + 8, targetY - 8);
+  ctx.fillStyle = '#111111';
+  ctx.font = '13px DM Sans, Arial';
+  ctx.fillText(fmt(value), barX + 8, bottom - barHeight - 8);
+}
+function renderProjets() {
+  const q = lower(document.getElementById('proj-search')?.value);
+  const statut = document.getElementById('proj-filter')?.value || '';
+  const type = document.getElementById('proj-type')?.value || '';
+  const filtered = projets.filter(p =>
+    (!q || lower(p.name).includes(q) || lower(p.client).includes(q)) &&
+    (!statut || p.statut === statut) &&
+    (!type || prestationType(p.type) === type)
+  );
+  document.getElementById('projets-grid').innerHTML = filtered.length ? filtered.map(p=>{
+    const money = projectPaymentSummary(p);
+    const margin = MarginService.project(p);
+    return `
+    <div class="project-card" onclick="openProjectEditor(${p.id})" title="Cliquer pour modifier">
+      <div class="project-card-top"><span class="project-type">${escapeHtml(prestationType(p.type))}</span>${badge(p.statut)}</div>
+      <div class="project-name">${escapeHtml(p.name)}</div>
+      <div class="project-client"><i class="ti ti-building-store"></i>${escapeHtml(p.client)}</div>
+      <div class="progress"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:7px">${p.progress}% - livraison ${fmtDate(p.end)}</div>
+      <div class="project-money">
+        <div>Encaissé<strong class="up">${fmt(money.paid)}</strong></div>
+        <div>À encaisser<strong class="${money.outstanding ? 'down' : 'up'}">${fmt(money.outstanding)}</strong></div>
+      </div>
+      <div class="margin-grid">
+        <div>CA<strong>${fmt(margin.totalAmount)}</strong></div>
+        <div>URSSAF<strong>${fmt(margin.urssafCost)}</strong></div>
+        <div>Production<strong>${fmt(margin.productionCost)}</strong></div>
+        <div>Charges<strong>${fmt(margin.allocatedExpenses)}</strong></div>
+        <div>Marge<strong class="${margin.margin >= 0 ? 'up' : 'down'}">${fmt(margin.margin)}</strong></div>
+        <div>Taux<strong class="${margin.marginRate >= 30 ? 'up' : 'down'}">${margin.marginRate.toFixed(1)}%</strong></div>
+      </div>
+      <div class="project-footer"><span class="project-budget">${fmt(p.budget)}</span><span style="font-size:12px;color:var(--text-muted)">HT · TVA ${projectVatRate(p)}%</span></div>
+      <div class="project-actions"><button class="btn btn-sm btn-red" onclick="event.stopPropagation();deleteProject(${p.id})"><i class="ti ti-trash"></i>Supprimer</button></div>
+    </div>`;
+  }).join('') : `<div class="empty-state"><i class="ti ti-search"></i>Aucun projet trouvé</div>`;
+}
+function renderClients() {
+  const q = lower(document.getElementById('client-search')?.value);
+  const statut = document.getElementById('client-filter')?.value || '';
+  const filtered = clients.filter(c =>
+    (!q || lower(c.name).includes(q) || lower(c.contact).includes(q) || lower(c.email).includes(q)) &&
+    (!statut || c.statut === statut)
+  );
+  document.getElementById('clients-tbody').innerHTML = filtered.length ? filtered.map((c,i)=>`
+    <tr>
+      <td><div class="client-cell">${avatar(c.name,i)}<div><strong>${escapeHtml(c.name)}</strong><div style="font-size:12px;color:var(--text-muted)">${escapeHtml(c.email || '-')}</div></div></div></td>
+      <td>${escapeHtml(c.contact || '-')}<div style="font-size:12px;color:var(--text-muted)">${escapeHtml(c.tel || '')}</div></td>
+      <td>${escapeHtml(c.secteur || '-')}</td>
+      <td>${projets.filter(p=>p.client === c.name).length}</td>
+      <td><strong>${fmt(getClientRevenue(c.name))}</strong></td>
+      <td>${badge(c.statut)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm" onclick="openClientEditor(${c.id})"><i class="ti ti-pencil"></i>Modifier</button>
+        <button class="btn btn-sm btn-red" onclick="deleteClient(${c.id})"><i class="ti ti-trash"></i>Supprimer</button>
+      </td>
+    </tr>`).join('') : `<tr><td colspan="7" class="empty-state">Aucun client trouvé</td></tr>`;
+}
+function renderCreances() {
+  normalizeCreanceStatuses();
+  const q = lower(document.getElementById('cr-search')?.value);
+  const statut = document.getElementById('cr-filter')?.value || '';
+  const filtered = creances.filter(c =>
+    (!q || lower(c.num).includes(q) || lower(c.client).includes(q) || lower(c.projet).includes(q)) &&
+    (!statut || c.statut === statut)
+  );
+  const activityReceivables = [...projectReceivables(), ...orphanOpenCreances()];
+  document.getElementById('cr-total').textContent = fmt(activityReceivables.reduce((s,c)=>s + Number(c.amount || c.ttc || 0),0));
+  document.getElementById('cr-retard').textContent = fmt(activityReceivables.filter(c=>c.statut === 'En retard').reduce((s,c)=>s + Number(c.amount || c.ttc || 0),0));
+  const soonLimit = addDays(30);
+  document.getElementById('cr-avenir').textContent = fmt(activityReceivables.filter(c=>c.statut !== 'En retard' && c.echeance <= soonLimit && c.echeance >= todayStr()).reduce((s,c)=>s + Number(c.amount || c.ttc || 0),0));
+  document.getElementById('creances-tbody').innerHTML = filtered.length ? filtered.map(c=>`
+    <tr>
+      <td><strong>${escapeHtml(c.num)}</strong></td>
+      <td>${escapeHtml(c.client)}<div style="font-size:12px;color:var(--text-muted)">${escapeHtml(c.projet || '-')}</div></td>
+      <td>${escapeHtml(c.type)}</td>
+      <td><strong>${fmt(c.ttc)}</strong></td>
+      <td>${fmtDate(c.echeance)}</td>
+      <td>${badge(c.statut)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm" onclick="openCreanceEditor(${c.id})"><i class="ti ti-pencil"></i>Modifier</button>
+        ${c.statut !== 'Payée' ? `<button class="btn btn-sm btn-green" onclick="markPaid(${c.id})">Payée</button>` : ''}
+        <button class="btn btn-sm btn-red" onclick="deleteCreance(${c.id})"><i class="ti ti-trash"></i>Supprimer</button>
+      </td>
+    </tr>`).join('') : `<tr><td colspan="7" class="empty-state">Aucune créance trouvée</td></tr>`;
+}
+function renderFactures() {
+  document.getElementById('factures-tbody').innerHTML = creances.length ? creances.map(c=>`
+    <tr>
+      <td><strong>${escapeHtml(c.num)}</strong></td>
+      <td>${escapeHtml(c.client)}</td>
+      <td>${escapeHtml(c.projet || '-')}</td>
+      <td>${escapeHtml(c.type)}</td>
+      <td>${fmtDate(c.emission)}</td>
+      <td>${fmt(c.ht)}</td>
+      <td><strong>${fmt(c.ttc)}</strong></td>
+      <td>${badge(c.statut)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm btn-blue" onclick="generateInvoice(${c.id})"><i class="ti ti-file-export"></i>Générer</button>
+        <button class="btn btn-sm" onclick="openCreanceEditor(${c.id})"><i class="ti ti-pencil"></i>Modifier</button>
+        <button class="btn btn-sm btn-red" onclick="deleteCreance(${c.id})"><i class="ti ti-trash"></i>Supprimer</button>
+      </td>
+    </tr>`).join('') : `<tr><td colspan="9" class="empty-state">Aucune facture enregistrée</td></tr>`;
+}
+function renderExpenses() {
+  const totals = MarginService.totals();
+  document.getElementById('ex-total').textContent = fmt(totals.totalExpenses);
+  document.getElementById('ex-revenue').textContent = fmt(totals.totalRevenue);
+  document.getElementById('ex-rate').textContent = `${(totals.expenseRate * 100).toFixed(1)}%`;
+  document.getElementById('expenses-tbody').innerHTML = expenses.length ? expenses.map(expense => `
+    <tr>
+      <td><strong>${escapeHtml(expense.name)}</strong></td>
+      <td>${fmt(expense.amount)}</td>
+      <td>${expensePeriodLabel(expense.period)}</td>
+      <td><strong>${fmt(annualizedExpense(expense))}</strong></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm" onclick="openExpenseEditor(${expense.id})"><i class="ti ti-pencil"></i>Modifier</button>
+        <button class="btn btn-sm btn-red" onclick="deleteExpense(${expense.id})"><i class="ti ti-trash"></i>Supprimer</button>
+      </td>
+    </tr>`).join('') : `<tr><td colspan="5" class="empty-state">Aucune charge enregistrée</td></tr>`;
+  document.getElementById('project-charges-tbody').innerHTML = projets.length ? projets.map(project => {
+    const margin = MarginService.project(project);
+    const totalCharges = margin.urssafCost + margin.productionCost + margin.allocatedExpenses;
+    return `
+    <tr>
+      <td><strong>${escapeHtml(project.name)}</strong><div style="font-size:12px;color:var(--text-muted)">${escapeHtml(project.client)} · ${escapeHtml(prestationType(project.type))}</div></td>
+      <td>${fmt(margin.urssafCost)}</td>
+      <td>${fmt(margin.productionCost)}</td>
+      <td>${fmt(margin.allocatedExpenses)}</td>
+      <td><strong class="value-red">${fmt(totalCharges)}</strong></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="5" class="empty-state">Aucun projet pour calculer les charges sur prestations</td></tr>`;
+}
+function renderAll() {
+  renderDashboard();
+  renderProjets();
+  renderClients();
+  renderCreances();
+  renderFactures();
+  renderExpenses();
+}
+renderAll();
+</script>
+</body>
+</html>
